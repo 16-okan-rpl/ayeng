@@ -1,0 +1,169 @@
+#include <stdio.h>      // Library untuk input dan output (printf, scanf, FILE)
+#include <string.h>     // Library untuk manipulasi string (strcpy, sprintf)
+
+// Membuat struktur data Siswa
+typedef struct{
+    char nama[50];      // Menyimpan nama siswa
+    char nisn[15];      // Menyimpan NISN
+    char kelas[15];     // Menyimpan kelas
+    char sekolah[50];   // Menyimpan nama sekolah
+}Siswa;                 // Nama tipe data baru: Siswa
+
+// Membuat struktur data Mapel
+typedef struct{
+    char nama[50];      // Nama mata pelajaran
+    int kkm;            // Nilai KKM
+    int nilai;          // Nilai siswa
+    char status[50];    // Status kelulusan (LULUS/TIDAK LULUS)
+}Mapel;                 // Nama tipe data baru: Mapel
+
+
+// Fungsi untuk menampilkan daftar KKM
+void tampilkanTabelKKM(Mapel daftar[], int jumlah){
+    printf("==========================================\n"); // Cetak garis
+    printf("     DAFTAR MATA PELAJARAN DAN KKM        \n"); // Judul
+    printf("==========================================\n");
+    printf("%-4s %-35s %-s\n", "NO.", "Mata pelajaran", "KKM"); // Header tabel
+    printf("------------------------------------------\n");
+
+    for(int i = 0; i < 5; i++){   // Perulangan menampilkan 5 mapel
+        printf("%-4d %-35s %-d\n", i+1, daftar[i].nama, daftar[i].kkm );
+    }
+
+    printf("==========================================\n\n");
+}
+
+
+// Fungsi menentukan predikat berdasarkan rata-rata
+char tentukanPredikat(float rata){
+    if(rata >= 86 && rata <=100) return 'A';  // Jika 86–100 → A
+    if(rata >= 80 && rata < 86) return 'B';   // Jika 80–85 → B
+    if(rata >= 76 && rata < 80) return 'C';   // Jika 76–79 → C
+    return 'D';                               // Selain itu → D
+}
+
+
+// Fungsi menampilkan rapor ke layar
+void tampilkanRapor(Siswa s, Mapel m[], float rata, char predikat){
+    printf("==================================================================\n");
+    printf("                   RAPOR %s\n", s.sekolah); // Tampilkan nama sekolah
+    printf("==================================================================\n");
+
+    printf("Nama Siswa : %-30s NISN : %s\n", s.nama, s.nisn); // Tampilkan nama & NISN
+    printf("Kelas      : %s\n", s.kelas); // Tampilkan kelas
+    printf("------------------------------------------------------------------\n");
+
+    printf("%-4s %-26s %-6s %-6s %s\n", "No.", "Nama Mapel", "KKM", "Nilai", "Status");
+
+    for (int i = 0; i < 5; i++) {   // Perulangan tampilkan nilai
+        printf("%-4d %-26s %-6d %-6d %s\n",
+               i+1, m[i].nama, m[i].kkm, m[i].nilai, m[i].status);
+    }
+
+    printf("------------------------------------------------------------------\n");
+    printf("Rata-rata Nilai : %.2f\n", rata);     // Tampilkan rata-rata
+    printf("Predikat        : %c\n", predikat);   // Tampilkan predikat
+    printf("==================================================================\n");
+}
+
+
+// Fungsi menyimpan rapor ke file
+void mencetakRaport(Siswa s, Mapel m[], float rata, char predikat){
+
+    char filename[50];  
+    sprintf(filename, "rapor_%s.txt", s.nisn);  // Membuat nama file berdasarkan NISN
+
+    FILE *f = fopen(filename, "w");  // Membuka file dalam mode write
+
+    if (f == NULL) return;  // Jika file gagal dibuka, hentikan
+
+    fprintf(f, "==================================================================\n"); 
+    fprintf(f, "                   RAPOR %s\n", s.sekolah);
+    fprintf(f, "==================================================================\n");
+
+    fprintf(f, "Nama Siswa : %-30s NISN : %s\n", s.nama, s.nisn);
+    fprintf(f, "Kelas      : %s\n", s.kelas);
+    fprintf(f, "------------------------------------------------------------------\n");
+
+    fprintf(f, "%-4s %-26s %-6s %-6s %s\n", "No.", "Nama Mapel", "KKM", "Nilai", "Status");
+
+    for (int i = 0; i < 5; i++) {   // Menulis nilai ke file
+        fprintf(f, "%-4d %-26s %-6d %-6d %s\n",
+                i+1, m[i].nama, m[i].kkm, m[i].nilai, m[i].status);
+    }
+
+    fprintf(f, "------------------------------------------------------------------\n");
+    fprintf(f, "Rata-rata Nilai : %.2f\n", rata);
+    fprintf(f, "Predikat        : %c\n", predikat);
+    fprintf(f, "==================================================================\n");
+
+    fclose(f);  // Menutup file
+
+    printf("\nRapor berhasil disimpan ke file '%s'\n", filename); // Notifikasi
+}
+
+
+// Program utama
+int main() {
+
+    Siswa s;       // Membuat variabel siswa
+    char pilihan;  // Variabel pilihan Y/N
+
+    // Array berisi 5 mata pelajaran dan KKM
+    Mapel daftar[5] = {
+        {"Pemograman Web", 76},
+        {"Pemograman Mobile", 76},
+        {"Basis Data", 76},
+        {"PBO", 76},
+        {"Kewirausahaan", 79},
+    };
+
+    tampilkanTabelKKM(daftar, 5);  // Menampilkan daftar KKM
+
+    // Input data siswa
+    printf("Nama siswa : ");
+    scanf("%[^\n]s", s.nama);
+
+    printf("NISN : ");
+    scanf("%s", s.nisn);
+
+    printf("Kelas : ");
+    scanf(" %[^\n]s", s.kelas);
+
+    printf("Sekolah : ");
+    scanf(" %[^\n]s", s.sekolah);
+
+
+    do{
+        float total = 0;   // Variabel untuk menjumlahkan nilai
+
+        for (int i = 0; i < 5; i++){
+            printf("Nilai %-25s : ", daftar[i].nama);
+            scanf("%d", &daftar[i].nilai);  // Input nilai
+
+            if(daftar[i].nilai >= daftar[i].kkm){
+                strcpy(daftar[i].status, "LULUS"); // Jika ≥ KKM
+            }else{
+                strcpy(daftar[i].status, "TIDAK LULUS"); // Jika < KKM
+            }
+
+            total += daftar[i].nilai;  // Menjumlahkan nilai
+        }
+
+        float rata = total / 5;   // Menghitung rata-rata
+        char predikat = tentukanPredikat(rata);  // Menentukan predikat
+
+        tampilkanRapor(s, daftar, rata, predikat); // Tampilkan rapor
+
+        printf("\nApakah data sudah benar? (Y/N) : ");
+        scanf(" %c", &pilihan);
+
+        if(pilihan == 'Y' || pilihan == 'y'){
+            mencetakRaport(s, daftar, rata, predikat); // Simpan ke file
+            printf("Program selesai\n");
+        }
+
+    }while (pilihan == 'N' || pilihan == 'n'); // Jika N, ulangi input nilai
+
+    return 0;  // Program selesai
+}
